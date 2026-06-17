@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>套图生成工作流 · Studio</title>
+  <title>PicWorkflow · AI 套图生成工作台</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #020204;
-      --bg-2: #080a10;
-      --surface: rgba(14, 16, 24, 0.72);
-      --surface-solid: #0e1018;
-      --surface-2: rgba(24, 27, 40, 0.8);
-      --surface-3: rgba(35, 39, 58, 0.9);
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #030305;
+      --bg-2: #08090e;
+      --bg-3: #0d0f16;
+      --surface: rgba(16, 18, 28, 0.78);
+      --surface-solid: #10121c;
+      --surface-2: rgba(28, 31, 46, 0.9);
+      --surface-3: rgba(40, 44, 64, 0.95);
+      --border: rgba(255, 255, 255, 0.07);
       --border-2: rgba(255, 255, 255, 0.14);
-      --text: #f5f7ff;
+      --text: #f6f7ff;
       --text-2: #9ca3c2;
       --text-3: #5d6585;
       --accent: #2ef2ff;
@@ -25,17 +26,16 @@
       --accent-dim: rgba(46, 242, 255, 0.1);
       --highlight: #ff4d9e;
       --highlight-2: #ff7eb8;
-      --highlight-dim: rgba(255, 77, 158, 0.1);
+      --highlight-dim: rgba(255, 77, 158, 0.12);
       --success: #2ee5a8;
-      --warning: #ffd166;
+      --warning: #ffb84d;
       --error: #ff5a7a;
-      --radius: 22px;
+      --radius: 20px;
       --radius-sm: 14px;
       --radius-xs: 10px;
       --shadow: 0 32px 100px rgba(0, 0, 0, 0.55);
-      --shadow-sm: 0 8px 32px rgba(0, 0, 0, 0.3);
-      --glow-accent: 0 0 40px rgba(46, 242, 255, 0.2);
-      --glow-highlight: 0 0 40px rgba(255, 77, 158, 0.15);
+      --glow-accent: 0 0 40px rgba(46, 242, 255, 0.18);
+      --glow-highlight: 0 0 40px rgba(255, 77, 158, 0.14);
       --font-display: 'Syne', sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
     }
@@ -49,169 +49,228 @@
       color: var(--text);
       font-family: var(--font-mono);
       font-size: 13px;
-      line-height: 1.6;
-      min-height: 100vh;
+      line-height: 1.55;
+      height: 100vh;
+      overflow: hidden;
     }
 
     body {
       background:
-        radial-gradient(ellipse 80% 50% at 0% 0%, rgba(46, 242, 255, 0.07) 0%, transparent 50%),
-        radial-gradient(ellipse 70% 60% at 100% 0%, rgba(255, 77, 158, 0.05) 0%, transparent 45%),
-        radial-gradient(ellipse 90% 40% at 50% 100%, rgba(46, 242, 255, 0.04) 0%, transparent 45%),
+        radial-gradient(ellipse 70% 40% at 0% 0%, rgba(46, 242, 255, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 50% at 100% 0%, rgba(255, 77, 158, 0.04) 0%, transparent 45%),
+        radial-gradient(ellipse 80% 35% at 50% 100%, rgba(46, 242, 255, 0.03) 0%, transparent 45%),
         var(--bg);
-      background-attachment: fixed;
     }
 
-    /* Header */
-    .app-header {
-      padding: 52px 56px 32px;
-      position: relative;
-      overflow: hidden;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .app-header::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent 0%, var(--accent) 30%, var(--highlight) 70%, transparent 100%);
-      opacity: 0.8;
-    }
-
-    .app-header::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 30%;
-      width: 40%;
-      height: 180px;
-      background: linear-gradient(180deg, rgba(46, 242, 255, 0.04) 0%, transparent 100%);
-      filter: blur(40px);
-      pointer-events: none;
-    }
-
-    .app-header h1 {
-      font-family: var(--font-display);
-      font-size: 46px;
-      font-weight: 800;
-      margin: 0;
-      letter-spacing: -1.2px;
-      background: linear-gradient(135deg, #fff 0%, var(--accent) 60%, var(--highlight-2) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      position: relative;
-      z-index: 1;
-    }
-
-    .app-header p {
-      margin: 12px 0 0;
-      color: var(--text-2);
-      font-size: 14px;
-      max-width: 540px;
-      line-height: 1.7;
-      position: relative;
-      z-index: 1;
-    }
-
-    /* Layout */
-    .app-layout {
+    /* App Shell */
+    .app {
       display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 36px;
-      padding: 36px 56px 80px;
-      max-width: 1600px;
-      margin: 0 auto;
-      animation: fadeInUp 0.7s ease-out;
+      grid-template-rows: 56px 1fr 64px;
+      height: 100vh;
     }
 
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (max-width: 1100px) {
-      .app-layout {
-        grid-template-columns: 1fr;
-        padding: 28px 24px 60px;
-      }
-      .app-header { padding: 32px 24px; }
-      .app-header h1 { font-size: 32px; }
-    }
-
-    /* Sidebar */
-    .sidebar {
-      position: sticky;
-      top: 28px;
-      align-self: start;
+    /* Top Bar */
+    .topbar {
       display: flex;
-      flex-direction: column;
-      gap: 22px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(3, 3, 5, 0.6);
+      backdrop-filter: blur(20px);
+      z-index: 20;
     }
 
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--highlight));
+      box-shadow: 0 0 16px rgba(46, 242, 255, 0.3);
+    }
+
+    .brand h1 {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.3px;
+    }
+
+    .brand .tagline {
+      font-size: 10px;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-left: 8px;
+      padding-left: 8px;
+      border-left: 1px solid var(--border);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      border-radius: var(--radius-xs);
+      padding: 8px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-2);
+      color: var(--text);
+      background: var(--surface-3);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 300px 1fr 280px;
+      gap: 16px;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 1200px) {
+      .workspace { grid-template-columns: 260px 1fr; }
+      .right-panel { display: none; }
+    }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .left-panel { display: none; }
+    }
+
+    /* Panels */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 26px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      transition: border-color 0.3s, box-shadow 0.3s;
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
-    .panel:hover {
-      border-color: var(--border-2);
-      box-shadow: var(--shadow), var(--glow-accent);
+    .panel-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .panel-title {
       font-family: var(--font-display);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 2px;
-      margin: 0 0 22px;
+      letter-spacing: 1.2px;
       color: var(--text-2);
+      margin: 0;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .panel-title::before {
       content: '';
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
+      box-shadow: 0 0 10px var(--accent);
     }
 
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .left-panel .panel-body { padding: 14px; }
+
+    /* Section collapsible */
+    .section {
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .section-header {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .section-header:hover { background: rgba(255, 255, 255, 0.03); }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .section-toggle {
+      color: var(--text-3);
+      font-size: 11px;
+      transition: transform 0.2s;
+    }
+
+    .section.collapsed .section-toggle { transform: rotate(-90deg); }
+    .section.collapsed .section-body { display: none; }
+
+    .section-body { padding: 14px; }
+
+    /* Form elements */
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      margin-bottom: 16px;
+      gap: 6px;
+      margin-bottom: 12px;
     }
 
     .form-group:last-child { margin-bottom: 0; }
 
     label {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--text-2);
       font-weight: 500;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
     }
 
     input, select, textarea {
       background: rgba(0, 0, 0, 0.35);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
+      border-radius: var(--radius-xs);
+      padding: 10px 12px;
       color: var(--text);
       font-family: var(--font-mono);
       font-size: 12px;
@@ -221,57 +280,42 @@
 
     input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-dim), inset 0 1px 2px rgba(0,0,0,0.2);
-      background: rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 0 2px var(--accent-dim);
     }
 
-    textarea {
-      min-height: 88px;
-      resize: vertical;
-    }
+    textarea { min-height: 70px; resize: vertical; }
 
     .hint {
       font-size: 10px;
       color: var(--text-3);
-      line-height: 1.6;
-      margin-top: 6px;
+      line-height: 1.5;
+      margin-top: 4px;
     }
 
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      width: 100%;
+      gap: 6px;
       background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
       color: #000;
       border: none;
-      border-radius: var(--radius-sm);
-      padding: 14px 18px;
+      border-radius: var(--radius-xs);
+      padding: 11px 16px;
       font-family: var(--font-display);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+      transition: all 0.2s;
       position: relative;
       overflow: hidden;
     }
 
-    .btn::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.25) 100%);
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-
     .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 28px rgba(46, 242, 255, 0.3);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(46, 242, 255, 0.3);
     }
-
-    .btn:hover::before { opacity: 1; }
 
     .btn:disabled {
       opacity: 0.4;
@@ -280,65 +324,48 @@
       box-shadow: none;
     }
 
-    .btn:disabled::before { display: none; }
-
     .btn.secondary {
       background: var(--surface-2);
       border: 1px solid var(--border-2);
       color: var(--text);
     }
 
-    .btn.secondary:hover {
-      background: var(--surface-3);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    .btn.secondary:hover { background: var(--surface-3); }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-2);
     }
 
-    .actions {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      margin-top: 8px;
-    }
+    .btn.ghost:hover { border-color: var(--border-2); color: var(--text); }
 
-    /* Reference image upload */
+    .btn.small { padding: 7px 12px; font-size: 11px; }
+
+    /* Reference upload */
     .ref-upload {
       border: 1.5px dashed var(--border-2);
-      border-radius: var(--radius-sm);
-      padding: 20px;
+      border-radius: var(--radius-xs);
+      padding: 14px;
       text-align: center;
       cursor: pointer;
-      transition: all 0.25s;
-      position: relative;
-      overflow: hidden;
+      transition: all 0.2s;
       background: rgba(0, 0, 0, 0.2);
     }
 
     .ref-upload:hover {
       border-color: var(--accent);
       background: var(--accent-dim);
-      box-shadow: inset 0 0 24px rgba(46, 242, 255, 0.08);
-    }
-
-    .ref-upload.dragover {
-      border-color: var(--accent);
-      background: var(--accent-dim);
-      transform: scale(1.01);
     }
 
     .ref-upload input { display: none; }
 
-    .ref-upload .placeholder {
-      color: var(--text-3);
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    .ref-upload .placeholder strong {
+    .ref-placeholder { color: var(--text-3); font-size: 11px; }
+    .ref-placeholder strong {
       color: var(--accent);
       display: block;
       font-family: var(--font-display);
-      font-size: 12px;
-      margin-bottom: 5px;
+      margin-bottom: 3px;
     }
 
     .ref-preview {
@@ -348,510 +375,758 @@
 
     .ref-preview img {
       width: 100%;
-      max-height: 160px;
+      max-height: 120px;
       object-fit: cover;
-      border-radius: var(--radius-xs);
-      border: 1px solid var(--border);
+      border-radius: 6px;
     }
 
     .ref-preview .clear-btn {
       position: absolute;
-      top: 8px;
-      right: 8px;
-      background: rgba(0, 0, 0, 0.75);
+      top: 6px;
+      right: 6px;
+      background: rgba(0,0,0,0.7);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 8px;
-      padding: 5px 10px;
+      border-radius: 6px;
+      padding: 4px 8px;
       font-size: 10px;
       cursor: pointer;
-      backdrop-filter: blur(8px);
-      transition: all 0.2s;
     }
 
-    .ref-preview .clear-btn:hover { background: var(--error); border-color: var(--error); }
-
-    /* Log */
-    .log-panel {
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 16px;
-      backdrop-filter: blur(16px);
-    }
-
-    .log {
-      max-height: 190px;
-      overflow-y: auto;
-      font-size: 11px;
-      color: var(--text-3);
-      white-space: pre-wrap;
-    }
-
-    .log div { margin-bottom: 5px; }
-    .log .info { color: var(--text-2); }
-    .log .success { color: var(--success); }
-    .log .error { color: var(--error); }
-    .log .warning { color: var(--warning); }
-
-    /* Workspace */
-    .workspace {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-    }
-
-    .workspace-intro {
-      color: var(--text-2);
-      font-size: 13px;
-      margin-bottom: 26px;
-      padding-left: 32px;
-    }
-
-    .timeline {
-      position: relative;
-      padding-left: 32px;
-    }
-
-    .timeline::before {
-      content: '';
-      position: absolute;
-      left: 10px;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: linear-gradient(180deg, var(--accent) 0%, var(--highlight) 50%, transparent 100%);
-      opacity: 0.35;
-      border-radius: 2px;
-    }
-
-    .step {
-      position: relative;
-      padding-bottom: 40px;
-      opacity: 0.45;
-      transition: opacity 0.35s;
-    }
-
-    .step.active { opacity: 1; }
-    .step.completed { opacity: 1; }
-
-    .step-node {
-      position: absolute;
-      left: -32px;
-      top: 2px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--bg-2);
-      border: 2px solid var(--border-2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--text-3);
-      transition: all 0.35s;
-      z-index: 2;
-      font-family: var(--font-display);
-    }
-
-    .step.active .step-node {
-      border-color: var(--accent);
-      background: var(--accent);
-      color: #000;
-      box-shadow: 0 0 20px rgba(46, 242, 255, 0.5);
-    }
-
-    .step.completed .step-node {
-      border-color: var(--success);
-      background: var(--success);
-      color: #000;
-      box-shadow: 0 0 16px rgba(46, 229, 168, 0.35);
-    }
-
-    .step-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .step-title {
-      font-family: var(--font-display);
-      font-size: 19px;
-      font-weight: 700;
-      margin: 0;
-      letter-spacing: -0.3px;
-    }
-
-    .step-status {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 1.2px;
-      padding: 5px 12px;
-      border-radius: 20px;
-      background: rgba(0, 0, 0, 0.3);
-      color: var(--text-3);
-      border: 1px solid var(--border);
-      font-weight: 600;
-    }
-
-    .step.active .step-status {
-      background: var(--accent-dim);
-      color: var(--accent);
-      border-color: rgba(46, 242, 255, 0.3);
-      box-shadow: 0 0 16px rgba(46, 242, 255, 0.1);
-    }
-
-    .step.completed .step-status {
-      background: rgba(46, 229, 168, 0.1);
-      color: var(--success);
-      border-color: rgba(46, 229, 168, 0.3);
-    }
-
-    .step-content {
+    /* Center Stage */
+    .center-stage {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: var(--shadow);
       backdrop-filter: blur(20px);
-      display: none;
-      animation: fadeIn 0.4s ease-out;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+    .stage-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stage-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .stage-subtitle {
+      color: var(--text-3);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .stage-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .stage-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      position: relative;
+    }
+
+    .view { display: none; animation: viewIn 0.35s ease-out; }
+    .view.active { display: block; }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .step.active .step-content,
-    .step.completed .step-content {
-      display: block;
-    }
-
+    /* Empty state */
     .empty-state {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       color: var(--text-3);
-      font-style: italic;
-      font-size: 12px;
-      padding: 10px 0;
       text-align: center;
+      gap: 14px;
     }
 
-    /* Markdown body */
-    .markdown-body {
-      font-size: 13px;
-      line-height: 1.85;
-      color: var(--text-2);
+    .empty-state .icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
     }
 
-    .md-h2 {
-      font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 700;
-      margin: 24px 0 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text);
-      letter-spacing: -0.2px;
-    }
-
-    .md-h3 {
-      font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 700;
-      margin: 18px 0 8px;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .md-p {
-      margin: 0 0 12px;
-      color: var(--text-2);
-    }
-
-    .md-strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .md-ul, .md-ol {
-      margin: 0 0 16px;
-      padding-left: 20px;
-      color: var(--text-2);
-    }
-
-    .md-li { margin-bottom: 7px; }
-
-    .md-quote {
-      margin: 14px 0;
-      padding: 14px 18px;
+    /* Breakdown View */
+    .core-judgment {
       background: linear-gradient(90deg, var(--accent-dim), transparent);
       border-left: 3px solid var(--accent);
-      border-radius: 0 10px 10px 0;
-      color: var(--text);
-      font-style: italic;
+      border-radius: 0 12px 12px 0;
+      padding: 18px 20px;
+      margin-bottom: 24px;
     }
 
-    .md-code {
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-xs);
-      padding: 14px;
-      overflow-x: auto;
-      font-size: 11px;
-      margin: 12px 0;
-    }
-
-    .md-img-tag {
-      display: inline-block;
-      background: linear-gradient(135deg, var(--highlight) 0%, var(--highlight-2) 100%);
-      color: #000;
+    .core-judgment h3 {
       font-family: var(--font-display);
-      font-size: 10px;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 6px;
-      margin-right: 6px;
-      vertical-align: middle;
-      letter-spacing: 0.5px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin: 0 0 10px;
     }
 
-    /* Prompts */
-    .prompts-list {
+    .core-judgment p {
+      margin: 0;
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .hot-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 24px;
+    }
+
+    .hot-tag {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 11px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .hot-tag:hover, .hot-tag.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .story-map {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .story-card {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      transition: all 0.25s;
+      cursor: pointer;
+    }
+
+    .story-card:hover {
+      border-color: var(--border-2);
+      transform: translateY(-3px);
+    }
+
+    .story-card .num {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--highlight);
+      margin-bottom: 8px;
+    }
+
+    .story-card .title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .story-card .desc {
+      color: var(--text-2);
+      font-size: 11px;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Prompts View */
+    .prompt-toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .prompt-list {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .prompt-item {
+    .prompt-card {
       background: rgba(0, 0, 0, 0.25);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 18px;
-      position: relative;
-      transition: all 0.25s;
-    }
-
-    .prompt-item:hover {
-      border-color: var(--border-2);
-      background: rgba(0, 0, 0, 0.35);
-      transform: translateX(4px);
-    }
-
-    .prompt-item .idx {
-      font-family: var(--font-display);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 1.2px;
-      margin-bottom: 8px;
-    }
-
-    .prompt-item p {
-      margin: 0;
-      color: var(--text);
-      font-size: 12px;
-      line-height: 1.65;
-    }
-
-    /* Gallery */
-    .gallery {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 18px;
-    }
-
-    .img-card {
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
       overflow: hidden;
-      transition: all 0.3s;
-      position: relative;
-    }
-
-    .img-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.6) 100%);
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    .img-card:hover {
-      transform: translateY(-5px) scale(1.01);
-      border-color: var(--border-2);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-
-    .img-card img {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      object-fit: cover;
-      background: #000;
-      display: block;
-      transition: transform 0.4s;
-    }
-
-    .img-card:hover img { transform: scale(1.03); }
-
-    .img-card .meta {
-      padding: 16px;
-      font-size: 11px;
-      color: var(--text-2);
-      position: relative;
-      z-index: 2;
-      background: linear-gradient(180deg, transparent, var(--surface-solid));
-    }
-
-    .img-card .meta strong {
-      color: var(--text);
-      display: block;
-      margin-bottom: 5px;
-      font-family: var(--font-display);
-      font-size: 12px;
-    }
-
-    .img-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .img-actions a, .img-actions button {
-      flex: 1;
-      text-align: center;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: var(--radius-xs);
-      padding: 8px 0;
-      font-size: 11px;
-      font-family: var(--font-mono);
-      text-decoration: none;
-      cursor: pointer;
       transition: all 0.2s;
     }
 
-    .img-actions a:hover, .img-actions button:hover {
-      background: var(--surface-3);
-      border-color: var(--accent);
+    .prompt-card:hover { border-color: var(--border-2); }
+
+    .prompt-card.base { border-color: rgba(46, 242, 255, 0.25); }
+
+    .prompt-header {
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .prompt-num {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
       color: var(--accent);
     }
 
-    .batch-actions {
+    .prompt-actions {
       display: flex;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 6px;
     }
 
-    .batch-actions .btn {
-      width: auto;
-      padding: 11px 20px;
+    .prompt-body {
+      padding: 14px;
+    }
+
+    .prompt-body textarea {
+      width: 100%;
+      min-height: 80px;
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--text-2);
       font-size: 12px;
+      line-height: 1.6;
     }
 
-    /* Base image confirmation */
-    .base-confirm {
-      background: linear-gradient(135deg, rgba(46, 242, 255, 0.08), rgba(255, 77, 158, 0.05));
-      border: 1.5px solid rgba(46, 242, 255, 0.35);
+    .prompt-body textarea:focus {
+      border-style: solid;
+      border-color: var(--accent);
+    }
+
+    /* Images View */
+    .theater {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .base-stage {
+      background: linear-gradient(135deg, rgba(46, 242, 255, 0.06), rgba(255, 77, 158, 0.04));
+      border: 1.5px solid rgba(46, 242, 255, 0.25);
       border-radius: var(--radius);
-      padding: 26px;
-      margin-bottom: 24px;
-      box-shadow: 0 0 40px rgba(46, 242, 255, 0.12);
-      animation: pulse-border 2.5s infinite;
-      backdrop-filter: blur(16px);
+      padding: 24px;
+      display: none;
     }
 
-    @keyframes pulse-border {
-      0%, 100% { box-shadow: 0 0 40px rgba(46, 242, 255, 0.1); }
-      50% { box-shadow: 0 0 60px rgba(46, 242, 255, 0.2); }
+    .base-stage.active { display: block; animation: pulseIn 0.4s ease-out; }
+
+    @keyframes pulseIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
     }
 
-    .base-label {
+    .base-stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .base-stage-label {
       font-family: var(--font-display);
       font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1.5px;
+      letter-spacing: 1px;
       color: var(--accent);
-      margin-bottom: 16px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .base-label::before {
+    .base-stage-label::before {
       content: '';
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--accent);
       box-shadow: 0 0 10px var(--accent);
       animation: blink 1.5s infinite;
     }
 
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
-
-    .base-preview {
+    .base-preview-large {
       display: flex;
-      gap: 26px;
+      gap: 24px;
       align-items: flex-start;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
     }
 
-    .base-preview img {
-      width: 280px;
+    .base-preview-large img {
+      width: 320px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: #000;
       box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5);
-      transition: transform 0.3s;
     }
 
-    .base-preview img:hover { transform: scale(1.02); }
-
-    .base-meta {
+    .base-info {
       flex: 1;
-      min-width: 240px;
     }
 
-    .base-meta .title {
+    .base-info h4 {
       font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 10px;
+      font-size: 16px;
+      margin: 0 0 10px;
     }
 
-    .base-meta .prompt {
-      font-size: 11px;
-      color: var(--text-2);
-      line-height: 1.7;
-      background: rgba(0, 0, 0, 0.3);
+    .base-info .prompt-text {
+      background: rgba(0,0,0,0.3);
       border: 1px solid var(--border);
       border-radius: var(--radius-xs);
       padding: 14px;
-      white-space: pre-wrap;
-    }
-
-    .base-actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .base-actions .btn {
-      width: auto;
-      padding: 12px 22px;
       font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .base-info .actions { display: flex; gap: 10px; }
+
+    .pipeline-stage {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pipeline-stage.active { display: flex; }
+
+    .pipeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pipeline-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+
+    .pipeline-item {
+      flex-shrink: 0;
+      width: 180px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .pipeline-item.pending { opacity: 0.5; }
+
+    .pipeline-item.generating {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(46, 242, 255, 0.1);
+    }
+
+    .pipeline-item.done { border-color: var(--success); }
+
+    .pipeline-item img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      background: #000;
+      display: block;
+    }
+
+    .pipeline-meta {
+      padding: 10px;
+      font-size: 10px;
+      color: var(--text-2);
+    }
+
+    .pipeline-meta strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 3px;
+      font-size: 11px;
+    }
+
+    .shimmer {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(46,242,255,0.08), transparent);
+      animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .review-stage {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .review-stage.active { display: flex; }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .review-card {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      transition: all 0.25s;
+      position: relative;
+    }
+
+    .review-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: var(--border-2);
+    }
+
+    .review-card img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      display: block;
+    }
+
+    .review-card .meta {
+      padding: 12px;
+      font-size: 10px;
+      color: var(--text-2);
+    }
+
+    .review-card .meta strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+
+    .review-card .actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .review-card .actions a, .review-card .actions button {
+      flex: 1;
+      text-align: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 5px 0;
+      font-size: 10px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    /* Evaluate View */
+    .eval-dashboard {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 24px;
+    }
+
+    .score-card {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .score-big {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) calc(var(--score) * 1%), var(--bg-3) 0);
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 30px rgba(46, 242, 255, 0.12);
+    }
+
+    .score-big-inner {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: var(--surface-solid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 800;
+    }
+
+    .score-label {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .score-platform {
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    .radar-card {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .radar-svg {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+      display: block;
+    }
+
+    .eval-details {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .eval-block {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+    }
+
+    .eval-block h4 {
+      font-family: var(--font-display);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 0 0 12px;
+      color: var(--accent);
+    }
+
+    .eval-block ul {
+      margin: 0;
+      padding-left: 16px;
+      color: var(--text-2);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .eval-block li { margin-bottom: 6px; }
+
+    .dimension-list {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .dimension-item {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .dimension-item .name {
+      font-size: 11px;
+      color: var(--text-2);
+      margin-bottom: 8px;
+    }
+
+    .dimension-item .bar {
+      height: 6px;
+      background: var(--bg-3);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .dimension-item .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--highlight));
+      border-radius: 3px;
+      transition: width 0.8s ease-out;
+    }
+
+    .dimension-item .value {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Right Panel */
+    .snapshot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .snapshot {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      opacity: 0.5;
+    }
+
+    .snapshot:hover, .snapshot.active {
+      opacity: 1;
+      border-color: var(--border-2);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .snapshot.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 16px rgba(46, 242, 255, 0.08);
+    }
+
+    .snapshot.completed { opacity: 1; }
+
+    .snapshot-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--bg-3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+
+    .snapshot.completed .snapshot-num {
+      background: var(--success);
+      color: #000;
+    }
+
+    .snapshot-title {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .snapshot-desc {
+      font-size: 10px;
+      color: var(--text-3);
+      margin-top: 4px;
+      margin-left: 26px;
+    }
+
+    /* Bottom Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 24px;
+      border-top: 1px solid var(--border);
+      background: rgba(3, 3, 5, 0.6);
+      backdrop-filter: blur(20px);
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      transition: all 0.2s;
+      opacity: 0.45;
+    }
+
+    .step-item:hover { opacity: 0.8; background: rgba(255,255,255,0.03); }
+
+    .step-item.active {
+      opacity: 1;
+      background: var(--accent-dim);
+      box-shadow: 0 0 20px rgba(46, 242, 255, 0.1);
+    }
+
+    .step-item.completed { opacity: 1; }
+
+    .step-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg-3);
+      border: 2px solid var(--border-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      font-family: var(--font-display);
+    }
+
+    .step-item.active .step-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #000;
+    }
+
+    .step-item.completed .step-dot {
+      border-color: var(--success);
+      background: var(--success);
+      color: #000;
+    }
+
+    .step-label {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .step-sep {
+      width: 24px;
+      height: 1px;
+      background: var(--border-2);
     }
 
     /* Modal */
@@ -874,293 +1149,404 @@
       border: 1px solid var(--border-2);
       border-radius: var(--radius);
       width: 100%;
-      max-width: 800px;
+      max-width: 760px;
       max-height: 90vh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: var(--shadow), var(--glow-accent);
-      animation: modalIn 0.35s ease-out;
-    }
-
-    @keyframes modalIn {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
+      box-shadow: var(--shadow);
     }
 
     .modal-header {
-      padding: 24px 28px;
+      padding: 20px 24px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(0, 0, 0, 0.2);
     }
 
     .modal-header h3 {
       margin: 0;
       font-family: var(--font-display);
-      font-size: 20px;
+      font-size: 18px;
     }
 
     .modal-body {
-      padding: 28px;
+      padding: 24px;
       overflow-y: auto;
-    }
-
-    .score-row {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      margin-bottom: 26px;
-    }
-
-    .score {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      background: conic-gradient(var(--accent) calc(var(--score) * 1%), var(--bg-2) 0);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      font-weight: 800;
-      flex-shrink: 0;
-      box-shadow: 0 0 30px rgba(46, 242, 255, 0.15);
-    }
-
-    .score-inner {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      background: var(--surface-solid);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-display);
-    }
-
-    .evaluation-text {
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 20px;
-      font-size: 12px;
-      white-space: pre-wrap;
-      line-height: 1.75;
-      color: var(--text-2);
     }
 
     .close-btn {
       background: transparent;
       border: none;
       color: var(--text-2);
-      font-size: 28px;
+      font-size: 24px;
       cursor: pointer;
-      transition: color 0.2s, transform 0.2s;
     }
 
-    .close-btn:hover { color: var(--text); transform: rotate(90deg); }
+    .close-btn:hover { color: var(--text); }
 
+    /* Utils */
     .hidden { display: none !important; }
 
-    /* Scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
-
-    /* Loading */
-    .loading-dots::after {
-      content: '';
-      animation: dots 1.4s infinite;
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
-    @keyframes dots {
-      0% { content: '.'; }
-      33% { content: '..'; }
-      66% { content: '...'; }
-      100% { content: '.'; }
+    .badge.accent { background: var(--accent-dim); color: var(--accent); }
+    .badge.highlight { background: var(--highlight-dim); color: var(--highlight); }
+    .badge.success { background: rgba(46, 229, 168, 0.1); color: var(--success); }
+
+    .log-mini {
+      margin-top: 12px;
+      padding: 10px;
+      background: rgba(0,0,0,0.25);
+      border-radius: var(--radius-xs);
+      font-size: 10px;
+      color: var(--text-3);
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .log-mini div { margin-bottom: 3px; }
+    .log-mini .info { color: var(--text-2); }
+    .log-mini .success { color: var(--success); }
+    .log-mini .error { color: var(--error); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 3px; }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
     }
 
     @media (max-width: 760px) {
-      .app-header { padding: 28px 20px; }
-      .app-header h1 { font-size: 28px; }
-      .app-layout { padding: 20px; }
-      .gallery { grid-template-columns: 1fr 1fr; }
-      .base-preview img { width: 100%; }
+      .workspace { grid-template-columns: 1fr; padding: 10px; }
+      .left-panel, .right-panel { display: none; }
+      .topbar { padding: 0 14px; }
+      .brand .tagline { display: none; }
+      .base-preview-large { flex-direction: column; }
+      .base-preview-large img { width: 100%; }
+      .eval-dashboard { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <header class="app-header">
-    <h1>套图生成工作流</h1>
-    <p>输入选题与平台，AI 自动拆解、匹配热点、生成风格统一的套图，并完成内容评估。</p>
-  </header>
-
-  <div class="app-layout">
-    <aside class="sidebar">
-      <section class="panel">
-        <h2 class="panel-title">API 配置</h2>
-        <div class="form-group">
-          <label for="deepseekKey">DeepSeek API Key（拆解）</label>
-          <input type="password" id="deepseekKey" placeholder="sk-..." />
-        </div>
-        <div class="form-group">
-          <label for="yunwuKey">云屋 / OpenAI API Key（生图）</label>
-          <input type="password" id="yunwuKey" placeholder="sk-..." />
-        </div>
-        <div class="form-group">
-          <label for="geminiKey">Gemini API Key（评估）</label>
-          <input type="password" id="geminiKey" placeholder="..." />
-        </div>
-        <p class="hint">API Key 仅保存在浏览器本地，请求时通过后端转发。</p>
-      </section>
-
-      <section class="panel">
-        <h2 class="panel-title">任务配置</h2>
-        <div class="form-group">
-          <label for="topic">选题</label>
-          <textarea id="topic" placeholder="例如：夏季出游防晒好物推荐"></textarea>
-        </div>
-        <div class="form-group">
-          <label for="platform">发布平台</label>
-          <select id="platform">
-            <option value="xiaohongshu">小红书</option>
-            <option value="xiaolvshu">微信贴图号（小绿书）</option>
-            <option value="douyin">抖音图文</option>
-            <option value="gongzhonghao">公众号</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="size">图片尺寸</label>
-          <select id="size">
-            <option value="1242x1660">小红书 3:4（1242×1660）</option>
-            <option value="1080x1080">正方形 1:1（1080×1080）</option>
-            <option value="1080x1440">3:4（1080×1440）</option>
-            <option value="1080x1920">抖音 9:16（1080×1920）</option>
-            <option value="900x500">公众号封面 16:9（900×500）</option>
-            <option value="custom">自定义</option>
-          </select>
-          <input type="text" id="customSize" class="hidden" placeholder="宽x高，例如 1024x1024" style="margin-top:8px;" />
-        </div>
-        <div class="form-group">
-          <label for="count">生成张数</label>
-          <input type="number" id="count" min="2" max="10" value="5" />
-        </div>
-        <div class="form-group">
-          <label>参考图（可选）</label>
-          <div class="ref-upload" id="refUpload" onclick="document.getElementById('refInput').click()">
-            <input type="file" id="refInput" accept="image/*" />
-            <div class="placeholder" id="refPlaceholder">
-              <strong>点击或拖拽上传参考图</strong>
-              将作为整套图的风格与内容基底
-            </div>
-            <div class="ref-preview" id="refPreview">
-              <img id="refThumb" src="" alt="参考图" />
-              <button class="clear-btn" onclick="event.stopPropagation(); clearRefImage()">清除</button>
-            </div>
-          </div>
-        </div>
-        <div class="actions">
-          <button class="btn" id="btnBreakdown" onclick="runBreakdown()">1. 拆解选题</button>
-          <button class="btn secondary" id="btnPrompts" onclick="runPrompts()" disabled>2. 生成提示词</button>
-          <button class="btn secondary" id="btnImages" onclick="runImages()" disabled>3. 生成套图</button>
-          <button class="btn secondary" id="btnEvaluate" onclick="runEvaluate()" disabled>4. 评估打分</button>
-        </div>
-      </section>
-
-      <div class="log-panel">
-        <div class="log" id="log">等待开始...</div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo"></div>
+        <h1>PicWorkflow</h1>
+        <span class="tagline">AI 套图生成工作台</span>
       </div>
-    </aside>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="downloadAll()">⬇ 下载全部</button>
+        <button class="icon-btn" onclick="exportReport()">📄 导出报告</button>
+      </div>
+    </header>
 
-    <main class="workspace">
-      <div class="workspace-intro">每个阶段的结果都会保留在时间线中，可随时回看。</div>
-      <div class="timeline">
-        <article class="step" id="step1">
-          <div class="step-node">1</div>
-          <div class="step-header">
-            <h3 class="step-title">选题拆解与热点匹配</h3>
-            <span class="step-status" id="status1">待开始</span>
+    <div class="workspace">
+      <!-- Left Panel -->
+      <aside class="panel left-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">配置</h2>
+        </div>
+        <div class="panel-body">
+          <div class="section collapsed" id="apiSection">
+            <div class="section-header" onclick="toggleSection('apiSection')">
+              <h3 class="section-title">API 配置</h3>
+              <span class="section-toggle">▼</span>
+            </div>
+            <div class="section-body">
+              <div class="form-group">
+                <label>DeepSeek Key</label>
+                <input type="password" id="deepseekKey" placeholder="sk-..." />
+              </div>
+              <div class="form-group">
+                <label>云屋 Key</label>
+                <input type="password" id="yunwuKey" placeholder="sk-..." />
+              </div>
+              <div class="form-group">
+                <label>Gemini Key</label>
+                <input type="password" id="geminiKey" placeholder="..." />
+              </div>
+            </div>
           </div>
-          <div class="step-content">
-            <div class="empty-state" id="empty1">点击左侧「拆解选题」生成内容。</div>
-            <div class="markdown-body hidden" id="breakdown"></div>
-          </div>
-        </article>
 
-        <article class="step" id="step2">
-          <div class="step-node">2</div>
-          <div class="step-header">
-            <h3 class="step-title">图片生成提示词</h3>
-            <span class="step-status" id="status2">待开始</span>
+          <div class="section">
+            <div class="section-header" onclick="toggleSection('taskSection')">
+              <h3 class="section-title">任务配置</h3>
+              <span class="section-toggle">▼</span>
+            </div>
+            <div class="section-body" id="taskSection">
+              <div class="form-group">
+                <label>选题</label>
+                <textarea id="topic" placeholder="例如：夏季出游防晒好物推荐"></textarea>
+              </div>
+              <div class="form-group">
+                <label>发布平台</label>
+                <select id="platform">
+                  <option value="xiaohongshu">小红书</option>
+                  <option value="xiaolvshu">微信贴图号（小绿书）</option>
+                  <option value="douyin">抖音图文</option>
+                  <option value="gongzhonghao">公众号</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>图片尺寸</label>
+                <select id="size">
+                  <option value="1242x1660">小红书 3:4</option>
+                  <option value="1080x1080">正方形 1:1</option>
+                  <option value="1080x1440">3:4</option>
+                  <option value="1080x1920">抖音 9:16</option>
+                  <option value="900x500">公众号 16:9</option>
+                  <option value="custom">自定义</option>
+                </select>
+                <input type="text" id="customSize" class="hidden" placeholder="宽x高" style="margin-top:6px;" />
+              </div>
+              <div class="form-group">
+                <label>生成张数</label>
+                <input type="number" id="count" min="2" max="10" value="5" />
+              </div>
+            </div>
           </div>
-          <div class="step-content">
-            <div class="empty-state" id="empty2">点击左侧「生成提示词」生成内容。</div>
-            <div class="prompts-list hidden" id="promptsList"></div>
-          </div>
-        </article>
 
-        <article class="step" id="step3">
-          <div class="step-node">3</div>
-          <div class="step-header">
-            <h3 class="step-title">套图生成结果</h3>
-            <span class="step-status" id="status3">待开始</span>
-          </div>
-          <div class="step-content">
-            <div class="empty-state" id="empty3">点击左侧「生成套图」生成内容。</div>
-            <div class="hidden" id="galleryWrap">
-              <div class="base-confirm hidden" id="baseConfirm">
-                <div class="base-label">待确认的风格基底</div>
-                <div class="base-preview" id="basePreview"></div>
-                <div class="base-actions">
-                  <button class="btn" onclick="confirmBaseImage()">确认并生成后续图片</button>
-                  <button class="btn secondary" onclick="regenerateBaseImage()">重新生成基底图</button>
+          <div class="section">
+            <div class="section-header" onclick="toggleSection('refSection')">
+              <h3 class="section-title">参考图</h3>
+              <span class="section-toggle">▼</span>
+            </div>
+            <div class="section-body" id="refSection">
+              <div class="ref-upload" id="refUpload" onclick="document.getElementById('refInput').click()">
+                <input type="file" id="refInput" accept="image/*" />
+                <div class="ref-placeholder" id="refPlaceholder">
+                  <strong>点击或拖拽上传</strong>
+                  作为风格与内容基底
                 </div>
-                <p class="hint">请确认第一张图的风格与内容是否符合预期，确认后将以该图为参考生成剩余图片。</p>
+                <div class="ref-preview" id="refPreview">
+                  <img id="refThumb" src="" alt="参考图" />
+                  <button class="clear-btn" onclick="event.stopPropagation(); clearRefImage()">清除</button>
+                </div>
               </div>
-              <div class="batch-actions" id="batchActions">
-                <button class="btn secondary" onclick="downloadAll()">下载全部图片</button>
-              </div>
-              <div class="gallery" id="gallery"></div>
             </div>
           </div>
-        </article>
 
-        <article class="step" id="step4">
-          <div class="step-node">4</div>
-          <div class="step-header">
-            <h3 class="step-title">内容与图片评估</h3>
-            <span class="step-status" id="status4">待开始</span>
+          <div class="log-mini" id="logMini">
+            <div>等待开始...</div>
           </div>
-          <div class="step-content">
-            <div class="empty-state" id="empty4">点击左侧「评估打分」生成内容。</div>
-            <div class="hidden" id="evalSummary"></div>
-            <button class="btn secondary hidden" id="btnViewEval" style="margin-top:12px;" onclick="openEvalModal()">查看完整评估报告</button>
+        </div>
+      </aside>
+
+      <!-- Center Stage -->
+      <main class="center-stage">
+        <div class="stage-header">
+          <div>
+            <h2 class="stage-title" id="stageTitle">准备开始</h2>
+            <div class="stage-subtitle" id="stageSubtitle">配置任务后，点击下方步骤开始生成</div>
           </div>
-        </article>
+          <div class="stage-actions" id="stageActions">
+            <button class="btn" id="primaryAction" onclick="runCurrentStage()">开始拆解选题</button>
+          </div>
+        </div>
+
+        <div class="stage-body">
+          <!-- Breakdown View -->
+          <div class="view" id="viewBreakdown">
+            <div class="empty-state" id="emptyBreakdown">
+              <div class="icon">📝</div>
+              <div>点击「开始拆解选题」生成选题分析</div>
+            </div>
+            <div id="breakdownContent" class="hidden">
+              <div class="core-judgment">
+                <h3>核心判断</h3>
+                <p id="coreJudgmentText">-</p>
+              </div>
+              <div style="margin-bottom:12px;">
+                <span class="badge accent">热点方向</span>
+              </div>
+              <div class="hot-tags" id="hotTags"></div>
+              <div style="margin:24px 0 12px;">
+                <span class="badge highlight">套图叙事地图</span>
+              </div>
+              <div class="story-map" id="storyMap"></div>
+            </div>
+          </div>
+
+          <!-- Prompts View -->
+          <div class="view" id="viewPrompts">
+            <div class="empty-state" id="emptyPrompts">
+              <div class="icon">✨</div>
+              <div>点击「生成提示词」获得图片生成指令</div>
+            </div>
+            <div id="promptsContent" class="hidden">
+              <div class="prompt-toolbar">
+                <button class="btn secondary small" onclick="lockAllPrompts()">全部锁定</button>
+                <button class="btn secondary small" onclick="unlockAllPrompts()">全部解锁</button>
+                <button class="btn secondary small" onclick="addStylePrefix()">统一风格后缀</button>
+              </div>
+              <div class="prompt-list" id="promptList"></div>
+            </div>
+          </div>
+
+          <!-- Images View -->
+          <div class="view" id="viewImages">
+            <div class="theater">
+              <!-- Base confirmation -->
+              <div class="base-stage" id="baseStage">
+                <div class="base-stage-header">
+                  <div class="base-stage-label">待确认的风格基底</div>
+                </div>
+                <div class="base-preview-large">
+                  <img id="baseConfirmImg" src="" alt="风格基底" />
+                  <div class="base-info">
+                    <h4>#1 风格基底 <span class="badge accent">第一张</span></h4>
+                    <div class="prompt-text" id="baseConfirmPrompt">-</div>
+                    <div class="actions">
+                      <button class="btn" onclick="confirmBaseImage()">✓ 确认并生成后续图片</button>
+                      <button class="btn secondary" onclick="regenerateBaseImage()">↻ 重新生成</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pipeline -->
+              <div class="pipeline-stage" id="pipelineStage">
+                <div class="pipeline-header">
+                  <div>
+                    <span class="badge accent">生成流水线</span>
+                    <div class="stage-subtitle" style="margin-top:6px;">以第一张图为风格基底，逐张生成后续图片</div>
+                  </div>
+                </div>
+                <div class="pipeline-track" id="pipelineTrack"></div>
+              </div>
+
+              <!-- Review -->
+              <div class="review-stage" id="reviewStage">
+                <div class="pipeline-header">
+                  <div>
+                    <span class="badge success">审查模式</span>
+                    <div class="stage-subtitle" style="margin-top:6px;">所有图片已生成完成，可下载或重新生成单张</div>
+                  </div>
+                </div>
+                <div class="review-grid" id="reviewGrid"></div>
+              </div>
+
+              <!-- Empty -->
+              <div class="empty-state" id="emptyImages">
+                <div class="icon">🖼</div>
+                <div>点击「开始生成套图」进入生图剧场</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Evaluate View -->
+          <div class="view" id="viewEvaluate">
+            <div class="empty-state" id="emptyEvaluate">
+              <div class="icon">📊</div>
+              <div>完成生图后，点击「评估打分」查看完整报告</div>
+            </div>
+            <div id="evaluateContent" class="hidden">
+              <div class="eval-dashboard">
+                <div class="score-card">
+                  <div class="score-big" id="scoreBig" style="--score:0;">
+                    <div class="score-big-inner" id="scoreBigValue">-</div>
+                  </div>
+                  <div class="score-label" id="scoreLabel">-</div>
+                  <div class="score-platform" id="scorePlatform">-</div>
+                </div>
+                <div class="radar-card">
+                  <svg class="radar-svg" id="radarSvg" viewBox="0 0 240 200"></svg>
+                </div>
+                <div class="eval-details">
+                  <div class="eval-block">
+                    <h4>优点</h4>
+                    <ul id="prosList"></ul>
+                  </div>
+                  <div class="eval-block">
+                    <h4>可优化点</h4>
+                    <ul id="consList"></ul>
+                  </div>
+                </div>
+                <div class="dimension-list" id="dimensionList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Panel -->
+      <aside class="panel right-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">阶段快照</h2>
+        </div>
+        <div class="panel-body">
+          <div class="snapshot-list">
+            <div class="snapshot active" data-stage="1" onclick="switchStage(1)">
+              <span class="snapshot-num">1</span>
+              <span class="snapshot-title">选题拆解</span>
+              <div class="snapshot-desc" id="snapDesc1">待开始</div>
+            </div>
+            <div class="snapshot" data-stage="2" onclick="switchStage(2)">
+              <span class="snapshot-num">2</span>
+              <span class="snapshot-title">提示词</span>
+              <div class="snapshot-desc" id="snapDesc2">待开始</div>
+            </div>
+            <div class="snapshot" data-stage="3" onclick="switchStage(3)">
+              <span class="snapshot-num">3</span>
+              <span class="snapshot-title">套图生成</span>
+              <div class="snapshot-desc" id="snapDesc3">待开始</div>
+            </div>
+            <div class="snapshot" data-stage="4" onclick="switchStage(4)">
+              <span class="snapshot-num">4</span>
+              <span class="snapshot-title">评估打分</span>
+              <div class="snapshot-desc" id="snapDesc4">待开始</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Stepper -->
+    <nav class="stepper">
+      <div class="step-item active" data-stage="1" onclick="switchStage(1)">
+        <div class="step-dot">1</div>
+        <span class="step-label">选题拆解</span>
       </div>
-    </main>
+      <div class="step-sep"></div>
+      <div class="step-item" data-stage="2" onclick="switchStage(2)">
+        <div class="step-dot">2</div>
+        <span class="step-label">提示词</span>
+      </div>
+      <div class="step-sep"></div>
+      <div class="step-item" data-stage="3" onclick="switchStage(3)">
+        <div class="step-dot">3</div>
+        <span class="step-label">套图生成</span>
+      </div>
+      <div class="step-sep"></div>
+      <div class="step-item" data-stage="4" onclick="switchStage(4)">
+        <div class="step-dot">4</div>
+        <span class="step-label">评估打分</span>
+      </div>
+    </nav>
   </div>
 
-  <div class="modal-overlay" id="evalModal">
+  <!-- Report Modal -->
+  <div class="modal-overlay" id="reportModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>完整评估报告</h3>
-        <button class="close-btn" onclick="closeModal()">&times;</button>
+        <h3>评估报告</h3>
+        <button class="close-btn" onclick="closeModal('reportModal')">&times;</button>
       </div>
       <div class="modal-body">
-        <div class="score-row">
-          <div class="score" id="scoreCircle" style="--score:0;">
-            <div class="score-inner"><span id="scoreValue">-</span></div>
-          </div>
-          <div>
-            <div style="font-size:17px;font-weight:700;" id="scoreTitle">正在评估...</div>
-            <div style="font-size:12px;color:var(--text-2);margin-top:4px;" id="scoreSummary"></div>
-          </div>
-        </div>
-        <div class="evaluation-text" id="evaluationText"></div>
+        <pre id="reportBody" style="white-space:pre-wrap;font-size:12px;color:var(--text-2);line-height:1.7;"></pre>
       </div>
     </div>
   </div>
@@ -1169,13 +1555,16 @@
     const API_BASE = '';
 
     const state = {
-      breakdown: '',
+      currentStage: 1,
+      breakdown: null,
       prompts: [],
+      promptLocked: [],
       images: [],
-      evalText: '',
+      evalData: null,
       referenceImage: null,
       platform: '',
-      size: ''
+      size: '',
+      baseConfirmed: false
     };
 
     const platformNames = {
@@ -1185,11 +1574,11 @@
       gongzhonghao: '公众号'
     };
 
-    const platformStyle = {
-      xiaohongshu: '生活化、高颜值、精致感、强种草、真实感、封面标题醒目、配色清新或高级',
-      xiaolvshu: '微信公众号贴图风格、信息密度适中、图文结合、标题清晰、适合滑屏阅读',
-      douyin: '竖屏全屏、强视觉冲击、节奏感、情绪化、标题大字、适合快速滑动停留',
-      gongzhonghao: '公众号配图风格、克制专业、信息图表感、品牌调性、适合长文插图'
+    const stageConfig = {
+      1: { title: '选题拆解与热点匹配', subtitle: 'AI 分析选题、受众、热点方向和套图叙事结构', action: '开始拆解选题', run: runBreakdown },
+      2: { title: '图片生成提示词', subtitle: '根据拆解内容生成可编辑的英文提示词', action: '生成提示词', run: runPrompts },
+      3: { title: '套图生成剧场', subtitle: '生成风格基底并确认，再逐张生成后续图片', action: '开始生成套图', run: runImages },
+      4: { title: '内容与图片评估', subtitle: 'AI 对整套图文进行多维度评分与分析', action: '评估打分', run: runEvaluate }
     };
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1204,32 +1593,26 @@
       });
 
       document.getElementById('size').addEventListener('change', (e) => {
-        const custom = document.getElementById('customSize');
-        custom.classList.toggle('hidden', e.target.value !== 'custom');
+        document.getElementById('customSize').classList.toggle('hidden', e.target.value !== 'custom');
       });
 
-      const refInput = document.getElementById('refInput');
       const refUpload = document.getElementById('refUpload');
-
-      refInput.addEventListener('change', (e) => {
+      document.getElementById('refInput').addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) handleRefFile(e.target.files[0]);
       });
-
-      refUpload.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        refUpload.classList.add('dragover');
-      });
-
-      refUpload.addEventListener('dragleave', () => {
-        refUpload.classList.remove('dragover');
-      });
-
+      refUpload.addEventListener('dragover', (e) => { e.preventDefault(); refUpload.classList.add('dragover'); });
+      refUpload.addEventListener('dragleave', () => refUpload.classList.remove('dragover'));
       refUpload.addEventListener('drop', (e) => {
-        e.preventDefault();
-        refUpload.classList.remove('dragover');
+        e.preventDefault(); refUpload.classList.remove('dragover');
         if (e.dataTransfer.files && e.dataTransfer.files[0]) handleRefFile(e.dataTransfer.files[0]);
       });
+
+      switchStage(1);
     });
+
+    function toggleSection(id) {
+      document.getElementById(id).classList.toggle('collapsed');
+    }
 
     function handleRefFile(file) {
       if (!file.type.startsWith('image/')) return alert('请上传图片文件');
@@ -1239,7 +1622,7 @@
         document.getElementById('refThumb').src = state.referenceImage;
         document.getElementById('refPlaceholder').classList.add('hidden');
         document.getElementById('refPreview').style.display = 'block';
-        log('已上传参考图，将用于生成第一张图的风格基底');
+        log('已上传参考图');
       };
       reader.readAsDataURL(file);
     }
@@ -1271,7 +1654,7 @@
     }
 
     function log(msg, type='info') {
-      const el = document.getElementById('log');
+      const el = document.getElementById('logMini');
       const line = document.createElement('div');
       line.className = type;
       const t = new Date().toLocaleTimeString('zh-CN', { hour12: false });
@@ -1280,30 +1663,43 @@
       el.scrollTop = el.scrollHeight;
     }
 
-    function setLoading(id, loading) {
-      document.getElementById(id).disabled = loading;
+    function switchStage(stage) {
+      state.currentStage = stage;
+
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(['','viewBreakdown','viewPrompts','viewImages','viewEvaluate'][stage]).classList.add('active');
+
+      document.querySelectorAll('.step-item').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.snapshot').forEach(s => s.classList.remove('active'));
+      document.querySelector(`.step-item[data-stage="${stage}"]`).classList.add('active');
+      document.querySelector(`.snapshot[data-stage="${stage}"]`).classList.add('active');
+
+      const cfg = stageConfig[stage];
+      document.getElementById('stageTitle').textContent = cfg.title;
+      document.getElementById('stageSubtitle').textContent = cfg.subtitle;
+      const btn = document.getElementById('primaryAction');
+      btn.textContent = cfg.action;
+      btn.disabled = false;
+      btn.onclick = () => cfg.run();
+
+      updateStepper();
     }
 
-    function setStepState(stepNum, status) {
-      const step = document.getElementById(`step${stepNum}`);
-      const badge = document.getElementById(`status${stepNum}`);
-      step.classList.remove('active', 'completed');
-      if (status === 'active') {
-        step.classList.add('active');
-        badge.textContent = '进行中';
-      } else if (status === 'completed') {
-        step.classList.add('completed');
-        badge.textContent = '已完成';
-      } else {
-        badge.textContent = '待开始';
-      }
+    function updateStepper() {
+      const completed = {
+        1: !!state.breakdown,
+        2: state.prompts.length > 0,
+        3: state.images.length > 0 && state.baseConfirmed,
+        4: !!state.evalData
+      };
+      document.querySelectorAll('.step-item, .snapshot').forEach(el => {
+        const s = parseInt(el.dataset.stage, 10);
+        el.classList.toggle('completed', completed[s]);
+      });
     }
 
-    function showResult(stepNum) {
-      document.getElementById(`empty${stepNum}`).classList.add('hidden');
-      const contentMap = { 1: 'breakdown', 2: 'promptsList', 3: 'galleryWrap', 4: 'evalSummary' };
-      const el = document.getElementById(contentMap[stepNum]);
-      if (el) el.classList.remove('hidden');
+    function runCurrentStage() {
+      stageConfig[state.currentStage].run();
     }
 
     async function postJSON(path, body) {
@@ -1317,43 +1713,76 @@
       return data;
     }
 
+    // Stage 1: Breakdown
     async function runBreakdown() {
       const inputs = getInputs();
       if (!inputs.topic) return alert('请输入选题');
       if (!inputs.deepseekKey) return alert('请填写 DeepSeek API Key');
 
-      setLoading('btnBreakdown', true);
-      setStepState(1, 'active');
-      log('开始拆解选题...');
+      const btn = document.getElementById('primaryAction');
+      btn.disabled = true;
+      btn.textContent = '拆解中...';
+      log('开始拆解选题');
+
       try {
         const data = await postJSON('/api/breakdown', {
           ...inputs,
           platformName: platformNames[inputs.platform],
-          platformStyle: platformStyle[inputs.platform]
+          platformStyle: ''
         });
-        state.breakdown = data.breakdown;
-        document.getElementById('breakdown').innerHTML = renderMarkdown(state.breakdown);
-        showResult(1);
-        setStepState(1, 'completed');
-        document.getElementById('btnPrompts').disabled = false;
+        state.breakdown = parseBreakdown(data.breakdown);
+        renderBreakdown();
+        document.getElementById('emptyBreakdown').classList.add('hidden');
+        document.getElementById('breakdownContent').classList.remove('hidden');
+        document.getElementById('snapDesc1').textContent = '已完成';
         log('选题拆解完成', 'success');
+        updateStepper();
       } catch (e) {
-        setStepState(1, 'pending');
         log(`拆解失败：${e.message}`, 'error');
       } finally {
-        setLoading('btnBreakdown', false);
+        btn.disabled = false;
+        btn.textContent = stageConfig[1].action;
       }
     }
 
-    function extractJson(text) {
-      const code = text.match(/```json\s*([\s\S]*?)```/);
-      if (code) text = code[1];
-      const first = text.indexOf('[');
-      const last = text.lastIndexOf(']');
-      if (first === -1 || last === -1) throw new Error('未找到 JSON 数组');
-      return JSON.parse(text.slice(first, last + 1));
+    function parseBreakdown(text) {
+      const coreMatch = text.match(/[>＞]\s*(.*(?:人群|痛点|情绪|钩子|主张).*)/i);
+      const hotMatches = [...text.matchAll(/\*\*([^*]+?)\*\*[：:]?\s*([^\n]*)/g)];
+      const cards = [];
+      const imgRegex = /图\d+[：:]?\s*([^\n]+)([\s\S]*?)(?=图\d+[：:]|$)/g;
+      let m;
+      while ((m = imgRegex.exec(text)) !== null) {
+        cards.push({ title: m[1].trim(), desc: m[2].trim().slice(0, 200) });
+      }
+      return {
+        core: coreMatch ? coreMatch[1].trim() : '未提取到核心判断',
+        hot: hotMatches.slice(0, 6).map(x => ({ key: x[1].trim(), desc: x[2].trim() })),
+        cards: cards.length ? cards : Array.from({ length: 5 }, (_, i) => ({ title: `图${i+1}`, desc: '详见左侧拆解文本' }))
+      };
     }
 
+    function renderBreakdown() {
+      document.getElementById('coreJudgmentText').textContent = state.breakdown.core;
+      const hotEl = document.getElementById('hotTags');
+      hotEl.innerHTML = '';
+      state.breakdown.hot.forEach((h, i) => {
+        const tag = document.createElement('div');
+        tag.className = 'hot-tag' + (i < 3 ? ' active' : '');
+        tag.textContent = h.key;
+        tag.title = h.desc;
+        hotEl.appendChild(tag);
+      });
+      const mapEl = document.getElementById('storyMap');
+      mapEl.innerHTML = '';
+      state.breakdown.cards.forEach((c, i) => {
+        const card = document.createElement('div');
+        card.className = 'story-card';
+        card.innerHTML = `<div class="num">图 ${i + 1}</div><div class="title">${escapeHtml(c.title)}</div><div class="desc">${escapeHtml(c.desc)}</div>`;
+        mapEl.appendChild(card);
+      });
+    }
+
+    // Stage 2: Prompts
     async function runPrompts() {
       if (!state.breakdown) return alert('请先完成选题拆解');
       const inputs = getInputs();
@@ -1361,84 +1790,85 @@
       state.platform = inputs.platform;
       state.size = inputs.size;
 
-      setLoading('btnPrompts', true);
-      setStepState(2, 'active');
-      log('正在生成图片提示词...');
+      const btn = document.getElementById('primaryAction');
+      btn.disabled = true;
+      btn.textContent = '生成中...';
+      log('正在生成提示词');
+
       try {
         const data = await postJSON('/api/prompts', {
           ...inputs,
-          breakdown: state.breakdown,
+          breakdown: JSON.stringify(state.breakdown),
           platformName: platformNames[inputs.platform],
-          platformStyle: platformStyle[inputs.platform]
+          platformStyle: ''
         });
-        const json = extractJson(data.raw);
-        if (!Array.isArray(json) || json.length < inputs.count) {
-          throw new Error('提示词格式不正确或数量不足');
-        }
-        state.prompts = json.slice(0, inputs.count);
+        const arr = extractJson(data.raw);
+        if (!Array.isArray(arr) || arr.length < inputs.count) throw new Error('提示词格式不正确');
+        state.prompts = arr.slice(0, inputs.count);
+        state.promptLocked = new Array(state.prompts.length).fill(false);
         renderPrompts();
-        showResult(2);
-        setStepState(2, 'completed');
-        document.getElementById('btnImages').disabled = false;
+        document.getElementById('emptyPrompts').classList.add('hidden');
+        document.getElementById('promptsContent').classList.remove('hidden');
+        document.getElementById('snapDesc2').textContent = `${state.prompts.length} 条提示词`;
         log(`已生成 ${state.prompts.length} 条提示词`, 'success');
+        updateStepper();
       } catch (e) {
-        setStepState(2, 'pending');
         log(`提示词生成失败：${e.message}`, 'error');
       } finally {
-        setLoading('btnPrompts', false);
+        btn.disabled = false;
+        btn.textContent = stageConfig[2].action;
       }
     }
 
     function renderPrompts() {
-      const el = document.getElementById('promptsList');
+      const el = document.getElementById('promptList');
       el.innerHTML = '';
       state.prompts.forEach((p, i) => {
-        const div = document.createElement('div');
-        div.className = 'prompt-item';
-        div.innerHTML = `<div class="idx">#${i + 1} ${i === 0 ? '风格基底' : '套图 ' + (i + 1)}</div><p>${escapeHtml(p)}</p>`;
-        el.appendChild(div);
+        const card = document.createElement('div');
+        card.className = 'prompt-card' + (i === 0 ? ' base' : '');
+        card.innerHTML = `
+          <div class="prompt-header">
+            <span class="prompt-num">#${i + 1} ${i === 0 ? '风格基底' : '套图 ' + (i + 1)}</span>
+            <div class="prompt-actions">
+              <button class="btn ghost small" onclick="toggleLock(${i})">${state.promptLocked[i] ? '🔒' : '🔓'}</button>
+              <button class="btn ghost small" onclick="regeneratePrompt(${i})">↻</button>
+            </div>
+          </div>
+          <div class="prompt-body">
+            <textarea onchange="updatePrompt(${i}, this.value)" ${state.promptLocked[i] ? 'disabled' : ''}>${escapeHtml(p)}</textarea>
+          </div>
+        `;
+        el.appendChild(card);
       });
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    function updatePrompt(i, val) { state.prompts[i] = val; }
+    function toggleLock(i) { state.promptLocked[i] = !state.promptLocked[i]; renderPrompts(); }
+    function lockAllPrompts() { state.promptLocked.fill(true); renderPrompts(); }
+    function unlockAllPrompts() { state.promptLocked.fill(false); renderPrompts(); }
+    function addStylePrefix() {
+      const suffix = 'Maintain consistent visual style, color palette, lighting mood, and composition language across the series.';
+      state.prompts = state.prompts.map((p, i) => i > 0 && !p.includes(suffix) ? p + ' ' + suffix : p);
+      renderPrompts();
+      log('已追加统一风格后缀');
     }
 
-    function renderMarkdown(md) {
-      let html = escapeHtml(md);
-
-      html = html.replace(/```([\s\S]*?)```/g, '<pre class="md-code"><code>$1</code></pre>');
-      html = html.replace(/^&gt;\s*(.*)$/gm, '<blockquote class="md-quote">$1</blockquote>');
-      html = html.replace(/^##\s+(.*)$/gm, '<h2 class="md-h2">$1</h2>');
-      html = html.replace(/^###\s+(.*)$/gm, '<h3 class="md-h3">$1</h3>');
-      html = html.replace(/\*\*(.*?)\*\*/g, '<strong class="md-strong">$1</strong>');
-      html = html.replace(/^\d+\.\s+(.*)$/gm, '<li class="md-li md-ol">$1</li>');
-      html = html.replace(/^[\*\-]\s+(.*)$/gm, '<li class="md-li md-ul">$1</li>');
-      html = html.replace(/(<li class="md-li md-ul">.*?<\/li>\n?)+/g, match => `<ul class="md-ul">${match}</ul>`);
-      html = html.replace(/(<li class="md-li md-ol">.*?<\/li>\n?)+/g, match => `<ol class="md-ol">${match}</ol>`);
-      html = html.replace(/(图\d+)[：:]?/g, '<span class="md-img-tag">$1</span>');
-
-      const lines = html.split('\n');
-      const out = [];
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) {
-          out.push('');
-          continue;
-        }
-        if (/^<(?:h[23]|ul|ol|li|blockquote|pre)/.test(line)) {
-          out.push(line);
-        } else {
-          out.push(`<p class="md-p">${line}</p>`);
-        }
-      }
-      html = out.join('\n');
-
-      return html;
+    async function regeneratePrompt(i) {
+      if (state.promptLocked[i]) return;
+      log(`正在重新生成提示词 #${i + 1}`);
+      // Simplified: just regenerate all for now
+      await runPrompts();
     }
 
+    // Stage 3: Images
     async function runImages() {
       if (!state.prompts.length) return alert('请先生成提示词');
+      state.images = [];
+      state.baseConfirmed = false;
+      document.getElementById('emptyImages').classList.add('hidden');
+      document.getElementById('baseStage').classList.remove('active');
+      document.getElementById('pipelineStage').classList.remove('active');
+      document.getElementById('reviewStage').classList.remove('active');
       await generateBaseImage();
     }
 
@@ -1447,93 +1877,25 @@
       if (!inputs.yunwuKey) return alert('请填写云屋 / OpenAI API Key');
       const size = state.size || inputs.size;
 
-      state.images = [];
-      document.getElementById('gallery').innerHTML = '';
-      document.getElementById('batchActions').classList.add('hidden');
-      document.getElementById('btnEvaluate').disabled = true;
-      document.getElementById('baseConfirm').classList.add('hidden');
-
-      setLoading('btnImages', true);
-      setStepState(3, 'active');
-      log('开始生成第一张风格基底图...');
+      const btn = document.getElementById('primaryAction');
+      btn.disabled = true;
+      btn.textContent = '生成基底图中...';
+      log('开始生成风格基底');
 
       try {
-        if (state.referenceImage) log('检测到参考图，第一张将基于参考图生成（图生图）');
-
-        const first = await postJSON('/api/generate-first', {
+        const data = await postJSON('/api/generate-first', {
           prompt: state.prompts[0],
           size,
           yunwuKey: inputs.yunwuKey,
           imageBase64: state.referenceImage
         });
-
-        state.images.push({ index: 0, url: first.imageBase64, prompt: state.prompts[0] });
-        showBaseConfirm(first.imageBase64);
-        showResult(3);
-        log('第 1 张图生成完成，请确认是否作为风格基底', 'success');
+        state.images[0] = { url: data.imageBase64, prompt: state.prompts[0] };
+        showBaseConfirm(data.imageBase64);
+        log('基底图生成完成，等待确认', 'success');
       } catch (e) {
-        setStepState(3, 'pending');
         log(`基底图生成失败：${e.message}`, 'error');
-      } finally {
-        setLoading('btnImages', false);
-      }
-    }
-
-    function showBaseConfirm(url) {
-      const blob = dataURLtoBlob(url);
-      const blobUrl = URL.createObjectURL(blob);
-      const preview = document.getElementById('basePreview');
-      preview.innerHTML = `
-        <img src="${blobUrl}" alt="风格基底" />
-        <div class="base-meta">
-          <div class="title">#1 风格基底</div>
-          <div class="prompt">${escapeHtml(state.prompts[0])}</div>
-        </div>
-      `;
-      document.getElementById('baseConfirm').classList.remove('hidden');
-      document.getElementById('galleryWrap').classList.remove('hidden');
-    }
-
-    async function regenerateBaseImage() {
-      log('正在重新生成基底图...');
-      await generateBaseImage();
-    }
-
-    async function confirmBaseImage() {
-      const inputs = getInputs();
-      if (!inputs.yunwuKey) return alert('请填写云屋 / OpenAI API Key');
-      const size = state.size || inputs.size;
-
-      document.getElementById('baseConfirm').classList.add('hidden');
-      setLoading('btnImages', true);
-      log('已确认基底图，开始生成后续图片...');
-
-      try {
-        addImage(0, state.images[0].url);
-
-        for (let i = 1; i < state.prompts.length; i++) {
-          log(`正在生成第 ${i + 1} 张图（基于风格基底）...`);
-          const prompt = `${state.prompts[i]}\n\nStyle reference: maintain the exact same visual style, color palette, lighting mood, composition language, and character/object design as the reference image. Keep the series visually coherent.`;
-
-          const data = await postJSON('/api/generate-next', {
-            imageBase64: state.images[0].url,
-            prompt,
-            size,
-            yunwuKey: inputs.yunwuKey
-          });
-
-          addImage(i, data.imageBase64);
-          log(`第 ${i + 1} 张图生成完成`, 'success');
-        }
-
-        document.getElementById('batchActions').classList.remove('hidden');
-        setStepState(3, 'completed');
-        document.getElementById('btnEvaluate').disabled = false;
-        log('全部图片生成完成', 'success');
-      } catch (e) {
-        log(`后续图片生成失败：${e.message}`, 'error');
-      } finally {
-        setLoading('btnImages', false);
+        btn.disabled = false;
+        btn.textContent = stageConfig[3].action;
       }
     }
 
@@ -1547,46 +1909,114 @@
       return new Blob([u8arr], { type: mime });
     }
 
-    function addImage(index, url) {
-      if (!state.images[index]) {
-        state.images[index] = { index, url, prompt: state.prompts[index] };
-      }
-      const blob = dataURLtoBlob(url);
-      const blobUrl = URL.createObjectURL(blob);
-
-      const gallery = document.getElementById('gallery');
-      const card = document.createElement('div');
-      card.className = 'img-card';
-      card.innerHTML = `
-        <img src="${blobUrl}" alt="图 ${index + 1}" loading="lazy" />
-        <div class="meta">
-          <strong>#${index + 1} ${index === 0 ? '风格基底' : '套图 ' + (index + 1)}</strong>
-          <div style="margin-top:4px;">${escapeHtml(state.prompts[index].slice(0, 80))}...</div>
-          <div class="img-actions">
-            <a href="${blobUrl}" download="image-${index + 1}.png">下载</a>
-            <button onclick="openImage(${index})">查看原图</button>
-          </div>
-        </div>
-      `;
-      gallery.appendChild(card);
+    function blobUrl(url) {
+      return URL.createObjectURL(dataURLtoBlob(url));
     }
 
-    function openImage(index) {
-      const url = state.images[index].url;
-      const blob = dataURLtoBlob(url);
-      const blobUrl = URL.createObjectURL(blob);
-      window.open(blobUrl, '_blank');
+    function showBaseConfirm(url) {
+      document.getElementById('baseConfirmImg').src = blobUrl(url);
+      document.getElementById('baseConfirmPrompt').textContent = state.prompts[0];
+      document.getElementById('baseStage').classList.add('active');
+    }
+
+    async function regenerateBaseImage() {
+      log('重新生成基底图');
+      await generateBaseImage();
+    }
+
+    async function confirmBaseImage() {
+      state.baseConfirmed = true;
+      document.getElementById('baseStage').classList.remove('active');
+      document.getElementById('pipelineStage').classList.add('active');
+      document.getElementById('primaryAction').textContent = '生成中...';
+      log('已确认基底图，开始生成后续图片');
+      await generateRemaining();
+    }
+
+    async function generateRemaining() {
+      const inputs = getInputs();
+      const size = state.size || inputs.size;
+      const track = document.getElementById('pipelineTrack');
+      track.innerHTML = '';
+
+      state.prompts.forEach((p, i) => {
+        const item = document.createElement('div');
+        item.className = 'pipeline-item' + (i === 0 ? ' done' : ' pending');
+        item.dataset.index = i;
+        item.innerHTML = i === 0
+          ? `<img src="${blobUrl(state.images[0].url)}" /><div class="pipeline-meta"><strong>#${i+1} 风格基底</strong><div>已确认</div></div>`
+          : `<div class="shimmer"></div><div class="pipeline-meta"><strong>#${i+1} 等待中</strong></div>`;
+        track.appendChild(item);
+      });
+
+      for (let i = 1; i < state.prompts.length; i++) {
+        const item = track.children[i];
+        item.className = 'pipeline-item generating';
+        item.querySelector('.pipeline-meta').innerHTML = `<strong>#${i+1} 生成中</strong>`;
+        log(`正在生成第 ${i + 1} 张图`);
+
+        try {
+          const data = await postJSON('/api/generate-next', {
+            imageBase64: state.images[0].url,
+            prompt: state.prompts[i] + '\n\nStyle reference: maintain the exact same visual style, color palette, lighting mood, composition language, and character/object design as the reference image. Keep the series visually coherent.',
+            size,
+            yunwuKey: inputs.yunwuKey
+          });
+          state.images[i] = { url: data.imageBase64, prompt: state.prompts[i] };
+          item.className = 'pipeline-item done';
+          item.innerHTML = `<img src="${blobUrl(data.imageBase64)}" /><div class="pipeline-meta"><strong>#${i+1} 完成</strong></div>`;
+          log(`第 ${i + 1} 张图生成完成`, 'success');
+        } catch (e) {
+          item.className = 'pipeline-item pending';
+          item.querySelector('.pipeline-meta').innerHTML = `<strong>#${i+1} 失败</strong>`;
+          log(`第 ${i + 1} 张图失败：${e.message}`, 'error');
+        }
+      }
+
+      enterReview();
+    }
+
+    function enterReview() {
+      document.getElementById('pipelineStage').classList.remove('active');
+      document.getElementById('reviewStage').classList.add('active');
+      const grid = document.getElementById('reviewGrid');
+      grid.innerHTML = '';
+      state.images.forEach((img, i) => {
+        if (!img) return;
+        const card = document.createElement('div');
+        card.className = 'review-card';
+        const bUrl = blobUrl(img.url);
+        card.innerHTML = `
+          <img src="${bUrl}" />
+          <div class="meta">
+            <strong>#${i + 1} ${i === 0 ? '风格基底' : '套图 ' + (i + 1)}</strong>
+            <div>${escapeHtml(img.prompt.slice(0, 60))}...</div>
+            <div class="actions">
+              <a href="${bUrl}" download="image-${i+1}.png">下载</a>
+              <button onclick="openImage(${i})">查看</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      document.getElementById('snapDesc3').textContent = `${state.images.filter(Boolean).length} 张图片`;
+      document.getElementById('primaryAction').textContent = '重新生成套图';
+      document.getElementById('primaryAction').disabled = false;
+      updateStepper();
+      log('全部图片生成完成', 'success');
+    }
+
+    function openImage(i) {
+      window.open(blobUrl(state.images[i].url), '_blank');
     }
 
     async function downloadAll() {
-      if (!state.images.length) return alert('没有可下载的图片');
-      for (let i = 0; i < state.images.length; i++) {
-        const url = state.images[i].url;
-        const blob = dataURLtoBlob(url);
-        const blobUrl = URL.createObjectURL(blob);
+      const imgs = state.images.filter(Boolean);
+      if (!imgs.length) return alert('没有可下载的图片');
+      for (let i = 0; i < imgs.length; i++) {
         const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = `image-${i + 1}.png`;
+        a.href = blobUrl(imgs[i].url);
+        a.download = `image-${i+1}.png`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -1595,78 +2025,142 @@
       log('已全部触发下载', 'success');
     }
 
-    function extractScore(text) {
-      const patterns = [
-        /综合总分[:：]\s*(\d+)/,
-        /综合评分[:：]\s*(\d+)/,
-        /总分[:：]\s*(\d+)/,
-        /(\d+)\s*分/,
-        /(\d{2,3})\s*\/\s*100/
-      ];
-      for (const p of patterns) {
-        const m = text.match(p);
-        if (m) return Math.min(100, Math.max(0, parseInt(m[1], 10)));
-      }
-      return 75;
-    }
-
+    // Stage 4: Evaluate
     async function runEvaluate() {
-      if (!state.images.length) return alert('请先生成图片');
+      const imgs = state.images.filter(Boolean);
+      if (!imgs.length) return alert('请先生成图片');
       const inputs = getInputs();
       if (!inputs.geminiKey) return alert('请填写 Gemini API Key');
 
-      setLoading('btnEvaluate', true);
-      setStepState(4, 'active');
-      log('正在评估整套图文...');
+      const btn = document.getElementById('primaryAction');
+      btn.disabled = true;
+      btn.textContent = '评估中...';
+      log('开始评估整套图文');
 
       try {
         const data = await postJSON('/api/evaluate', {
           topic: inputs.topic,
           platform: platformNames[inputs.platform],
-          images: state.images.map(i => i.url),
+          images: imgs.map(i => i.url),
           geminiKey: inputs.geminiKey
         });
-        state.evalText = data.text;
-
-        const total = extractScore(state.evalText);
-        const summary = document.getElementById('evalSummary');
-        summary.innerHTML = `
-          <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px;">
-            <div style="width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--accent) ${total}%, var(--bg-2) 0);display:flex;align-items:center;justify-content:center;">
-              <div style="width:50px;height:50px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:18px;">${total}</div>
-            </div>
-            <div>
-              <div style="font-size:15px;font-weight:700;">${total >= 80 ? '整体表现优秀' : (total >= 60 ? '整体表现良好，仍有优化空间' : '整体表现一般，建议优化')}</div>
-              <div style="font-size:11px;color:var(--text-2);margin-top:2px;">平台：${platformNames[inputs.platform]} · 综合评分 ${total}/100</div>
-            </div>
-          </div>
-          <p style="color:var(--text-3);font-size:12px;line-height:1.6;margin:0;">评估已完成，点击下方按钮查看完整报告。</p>
-        `;
-        showResult(4);
-        document.getElementById('btnViewEval').classList.remove('hidden');
-        setStepState(4, 'completed');
-
-        document.getElementById('scoreValue').textContent = total;
-        document.getElementById('scoreCircle').style.setProperty('--score', total);
-        document.getElementById('scoreTitle').textContent = total >= 80 ? '整体表现优秀' : (total >= 60 ? '整体表现良好，仍有优化空间' : '整体表现一般，建议优化');
-        document.getElementById('scoreSummary').textContent = `平台：${platformNames[inputs.platform]} · 综合评分 ${total}/100`;
-        document.getElementById('evaluationText').textContent = state.evalText;
-
+        state.evalData = parseEvaluation(data.text);
+        renderEvaluation();
+        document.getElementById('emptyEvaluate').classList.add('hidden');
+        document.getElementById('evaluateContent').classList.remove('hidden');
+        document.getElementById('snapDesc4').textContent = `综合 ${state.evalData.total} 分`;
         log('评估完成', 'success');
+        updateStepper();
       } catch (e) {
-        setStepState(4, 'pending');
         log(`评估失败：${e.message}`, 'error');
       } finally {
-        setLoading('btnEvaluate', false);
+        btn.disabled = false;
+        btn.textContent = stageConfig[4].action;
       }
     }
 
-    function openEvalModal() {
-      document.getElementById('evalModal').classList.add('open');
+    function parseEvaluation(text) {
+      const dims = [
+        { name: '主题契合度', key: '主题' },
+        { name: '视觉一致性', key: '一致性' },
+        { name: '平台适配性', key: '平台' },
+        { name: '信息传达', key: '信息' },
+        { name: '吸引力', key: '吸引' }
+      ];
+      const scores = dims.map(d => {
+        const regex = new RegExp(`${d.key}[^：:]*[:：]\\s*(\\d+)`);
+        const m = text.match(regex);
+        return { name: d.name, value: m ? parseInt(m[1], 10) : 70 };
+      });
+      const totalMatch = text.match(/综合总分[:：]\s*(\d+)/) || text.match(/(\d{2,3})\s*\/\s*100/);
+      const total = totalMatch ? parseInt(totalMatch[1], 10) : Math.round(scores.reduce((a, b) => a + b.value, 0) / scores.length);
+
+      const pros = [...text.matchAll(/(?:优点|优势|亮点)[：:\s]*([\s\S]*?)(?=可优化|不足|缺点|$)/)].map(m => m[1].trim().split(/[\n\r•]+/).filter(x => x.trim()));
+      const cons = [...text.matchAll(/(?:可优化|不足|缺点)[：:\s]*([\s\S]*?)(?=优点|总结|$)/)].map(m => m[1].trim().split(/[\n\r•]+/).filter(x => x.trim()));
+
+      return { total, scores, text, pros: pros.flat().slice(0, 5), cons: cons.flat().slice(0, 5) };
     }
 
-    function closeModal() {
-      document.getElementById('evalModal').classList.remove('open');
+    function renderEvaluation() {
+      const d = state.evalData;
+      document.getElementById('scoreBig').style.setProperty('--score', d.total);
+      document.getElementById('scoreBigValue').textContent = d.total;
+      document.getElementById('scoreLabel').textContent = d.total >= 80 ? '整体表现优秀' : (d.total >= 60 ? '整体表现良好' : '整体表现一般');
+      document.getElementById('scorePlatform').textContent = `平台：${platformNames[getInputs().platform]} · 满分 100`;
+
+      drawRadar(d.scores);
+
+      const prosEl = document.getElementById('prosList');
+      prosEl.innerHTML = d.pros.length ? d.pros.map(x => `<li>${escapeHtml(x)}</li>`).join('') : '<li>未提取到明确优点</li>';
+      const consEl = document.getElementById('consList');
+      consEl.innerHTML = d.cons.length ? d.cons.map(x => `<li>${escapeHtml(x)}</li>`).join('') : '<li>未提取到明确可优化点</li>';
+
+      const dimEl = document.getElementById('dimensionList');
+      dimEl.innerHTML = d.scores.map(s => `
+        <div class="dimension-item">
+          <div class="name">${s.name}</div>
+          <div class="bar"><div class="bar-fill" style="width:${s.value}%"></div></div>
+          <div class="value">${s.value}</div>
+        </div>
+      `).join('');
+    }
+
+    function drawRadar(scores) {
+      const svg = document.getElementById('radarSvg');
+      const cx = 120, cy = 100, r = 70;
+      const n = scores.length;
+      const points = scores.map((s, i) => {
+        const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+        const dist = r * s.value / 100;
+        return `${cx + dist * Math.cos(angle)},${cy + dist * Math.sin(angle)}`;
+      });
+      const labels = scores.map((s, i) => {
+        const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+        const x = cx + (r + 18) * Math.cos(angle);
+        const y = cy + (r + 18) * Math.sin(angle);
+        return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" fill="#9ca3c2" font-size="9">${s.name}</text>`;
+      });
+      const grid = [0.2, 0.4, 0.6, 0.8, 1].map(p => {
+        const pts = scores.map((_, i) => {
+          const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+          return `${cx + r * p * Math.cos(angle)},${cy + r * p * Math.sin(angle)}`;
+        }).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>`;
+      }).join('');
+      const axis = scores.map((_, i) => {
+        const angle = (Math.PI * 2 * i / n) - Math.PI / 2;
+        return `<line x1="${cx}" y1="${cy}" x2="${cx + r * Math.cos(angle)}" y2="${cy + r * Math.sin(angle)}" stroke="rgba(255,255,255,0.08)"/>`;
+      }).join('');
+
+      svg.innerHTML = `
+        ${grid}${axis}
+        <polygon points="${points.join(' ')}" fill="rgba(46,242,255,0.15)" stroke="#2ef2ff" stroke-width="1.5"/>
+        ${points.map(p => `<circle cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="3" fill="#2ef2ff"/>`).join('')}
+        ${labels.join('')}
+      `;
+    }
+
+    function exportReport() {
+      if (!state.evalData) return alert('请先完成评估');
+      document.getElementById('reportBody').textContent = state.evalData.text;
+      document.getElementById('reportModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function extractJson(text) {
+      const code = text.match(/```json\s*([\s\S]*?)```/);
+      if (code) text = code[1];
+      const first = text.indexOf('[');
+      const last = text.lastIndexOf(']');
+      if (first === -1 || last === -1) throw new Error('未找到 JSON 数组');
+      return JSON.parse(text.slice(first, last + 1));
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     }
   </script>
 </body>
