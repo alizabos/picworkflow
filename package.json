@@ -1,0 +1,11 @@
+{
+  "name": "tutu-workflow-server",
+  "version": "1.0.0",
+  "description": "套图生成工作流后端（纯 Node.js，零依赖）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {}
+}
